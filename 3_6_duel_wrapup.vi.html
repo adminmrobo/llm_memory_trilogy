@@ -814,7 +814,7 @@ function KGIndex(){
   var cnt={};KG.nodes.forEach(function(n){cnt[n.type]=(cnt[n.type]||0)+1;});
   var ver=0;KG.nodes.forEach(function(n){(n.match||[]).forEach(function(m){if(m.verified)ver++;});});
   $('#kgStats').textContent=tpl('{0} nút · {1} quan hệ · {2} · {3} ánh xạ bên ngoài cần kiểm tra',KG.nodes.length,KG.edges.length,Object.keys(cnt).map(function(k){return (KG_TYPES[k]||[k])[0]+' '+cnt[k];}).join(' · '),ver);
-  // 사다리 경로
+  // 선수 경로
   var chain=KG.edges.filter(function(e){return e.p==='lab:prerequisiteOf'||e.p==='lab:hasLimitation'||e.p==='lab:addressedBy';});
   $('#kgPath').innerHTML=chain.length?chain.map(function(e){return '<span class="s on">'+lab(byId[e.s])+' → <small>'+KG_PRED[e.p]+'</small> → '+lab(byId[e.o])+'</span>';}).join(''):'<span class="s">Trang này không có chuỗi thang</span>';
   $('#kgOpen').innerHTML=KG.nodes.filter(function(n){return n.type==='Question';}).map(function(n){return '<li><a href="'+n.anchor+'">'+lab(n)+'</a>'+(defn(n)?' — <span style="color:var(--muted)">'+defn(n)+'</span>':'')+'</li>';}).join('');
@@ -1017,7 +1017,7 @@ function makeLong(seed,n,d,o){o=o||{};var K=o.K||400,r=rng(seed),psi=[1],k,t,eps
   for(t=0;t<n;t++){var s=0;for(k=0;k<K;k++)s+=psi[k]*eps[t+K-k];x.push((o.level===undefined?100:o.level)+s);}return x;}
 // 이론 자기상관: 분수 차분 ρ(k)=Π (i−1+d)/(i−d)
 function rhoLong(d,k){var p=1;for(var i=1;i<=k;i++)p*=(i-1+d)/(i-d);return p;}
-// 메모 칸(지수평균) 여러 개: h_j(t)=a_j·h_j(t−1)+(1−a_j)·y(t−1). 반환 H[t][j] = t시점 예측에 쓸 수 있는 메모(어제까지 반영)
+// 메모 자리(지수평균) 여러 개: h_j(t)=a_j·h_j(t−1)+(1−a_j)·y(t−1). 반환 H[t][j] = t시점 예측에 쓸 수 있는 메모(어제까지 반영)
 function memos(y,as){var h=as.map(function(){return y[0];}),H=[];for(var t=0;t<y.length;t++){H.push(h.slice());h=h.map(function(v,j){return as[j]*v+(1-as[j])*y[t];});}return H;}
 // 최소제곱: X(행마다 특징), y → 계수 [상수, β…]
 function linfit(X,y,lam){var k=X[0].length+1,A=[],b=[],i,j,n;for(i=0;i<k;i++){A.push(new Array(k).fill(0));b.push(0);}
@@ -1026,7 +1026,7 @@ function linfit(X,y,lam){var k=X[0].length+1,A=[],b=[],i,j,n;for(i=0;i<k;i++){A.
 function linpred(beta,x){var v=beta[0];for(var j=0;j<x.length;j++)v+=beta[j+1]*x[j];return v;}
 // 창 길이별 검증 오차표: y, 훈련 [0,tr), 검증 [tr,va)
 function scoreAR(y,L,tr,va){var m=fitAR(y,L,0,tr);return {m:m,tr:mae(rollingAR(m,y,L,tr),y.slice(L,tr)),va:mae(rollingAR(m,y,tr,va),y.slice(tr,va))};}
-// 메모 모델 점수: 메모 칸 as, 훈련 [w,tr) (w=예열), 검증 [tr,va)
+// 메모 모델 점수: 메모 자리 as, 훈련 [w,tr) (w=예열), 검증 [tr,va)
 function scoreMemo(y,as,tr,va,w){w=w||30;var H=memos(y,as),beta=linfit(H.slice(w,tr),y.slice(w,tr)),p=[],q=[],t;
   for(t=w;t<tr;t++)q.push(linpred(beta,H[t]));for(t=tr;t<va;t++)p.push(linpred(beta,H[t]));
   return {beta:beta,H:H,tr:mae(q,y.slice(w,tr)),va:mae(p,y.slice(tr,va)),pred:p};}
@@ -1040,7 +1040,7 @@ function bars(ctx,W,H,vals,sel,o){var P={l:40,r:12,t:28,b:26},n=vals.length-1,iw
     if(o.xl&&o.xl(i))txt(ctx,o.xl(i),x+bw/2,H-P.b+12,{size:10,color:COL.muted,align:'center'});}
   ctx.restore();return {X:function(i){return P.l+(i-0.5)*bw;},Y:Yf,P:P,bw:bw};}
 function panel(title,cid,alt,ctrl,extra){return '';}
-// 신호 기억 과제: 첫 칸에 +1 또는 −1, 나머지는 잡음. 맨 끝에서 첫 칸의 부호를 맞힌다
+// 신호 기억 과제: 첫 자리에 +1 또는 −1, 나머지는 잡음. 맨 끝에서 첫 자리의 부호를 맞힌다
 function cueData(seed,n,T){var r=rng(seed),Xs=[],Ys=[];for(var i=0;i<n;i++){var c=r()<0.5?-1:1,s=[c];for(var t=1;t<T;t++)s.push(0.5*gauss(r));Xs.push(s);Ys.push(c);}return {X:Xs,Y:Ys};}
 function memoEnd(s,a){var h=0;s.forEach(function(v){h=a*h+(1-a)*v;});return h;}
 /* ===== 2~3부 공용: 손님과의 30일 대화 (설명용 모형) ===== */
@@ -1079,7 +1079,7 @@ function scoreRetrieve(mode,qk,newest){var ok=[],hits=[];QIDX.forEach(function(i
 // 창 안에서의 쓰임(가운데 놓침) 모형: 위치 x(0=맨 앞,1=맨 끝)에서 쓰일 확률. depth=가운데가 꺼지는 깊이
 function useProb(x,depth){return 1-depth*4*x*(1-x);}
 function scoreMiddle(W,depth){var T=Math.min(W,CHAT_DAYS*DAY_TOK),ex=QIDX.map(function(i){var a=factAge(latestOf(i));if(a>W)return 0;return useProb(1-a/T,depth);});return {ex:ex,n:ex.reduce(function(a,b){return a+b;},0),cost:T};}
-// 질문판: 질문 10개마다 맞힘 정도(0~1)를 칸으로. vals[i], 반환 높이
+// 질문판: 질문 10개마다 맞힘 정도(0~1)를 자리로. vals[i], 반환 높이
 var QLAB=['Món cay','Thứ họp','Bảng báo cáo','đối tác','Nơi công tác','cà phê','ngân sách','Thời gian thuyết trình','văn phong','hạn nộp'];
 function drawBoard(cv,vals,title,stampText){var n=vals.length,cols=cv.clientWidth<520?2:5,rowsN=Math.ceil(n/cols),H=34+rowsN*50,W=fit(cv,H),ctx=cv.getContext('2d');ctx.clearRect(0,0,W,H);
   var gw=(W-16)/cols;txt(ctx,title||'10 câu hỏi',8,14,{size:11,color:COL.muted});
@@ -1114,7 +1114,7 @@ function mazeStats(G,T,N){var a=0,b=0,ta=0,tb=0;for(var s=0;s<N;s++){var mz=make
 var PAGE={"anchor": "C", "gloss": {"길이": ["Độ dài", "Trục của loạt bài", "Thông tin từ quá khứ xa đến đâu có thể chạm tới câu trả lời."], "충실도": ["Độ trung thực", "Trục của loạt bài", "Thông tin được gợi lại giữ nguyên nội dung gốc đến mức nào."], "갱신": ["Cập nhật", "Trục của loạt bài", "Sự thật đã đổi được phản ánh nhanh và chắc chắn đến đâu."], "프로필": ["Hồ sơ", "Chỗ viết", "Ký ức giữ một ô cho mỗi chủ đề, sửa lại khi có thông tin mới."], "쪽지": ["Mẩu giấy", "Biệt danh của loạt bài này", "Một lời trong hội thoại được ghi kèm ngày rồi cất vào ngăn."], "돌보기": ["Chăm sóc (duy trì)", "Quản lý ký ức", "Tìm ký ức bị lệch, đánh dấu cái đúng bây giờ, và giữ lịch sử."], "창": ["Cửa sổ (cửa sổ ngữ cảnh)", "AI tạo sinh", "Phạm vi văn bản có thể đọc trong một lần."], "서랍": ["Ngăn (kho bên ngoài)", "Biệt danh của loạt bài này", "Nơi lưu hồ sơ ngoài mô hình."], "기대값": ["Giá trị kỳ vọng", "Xác suất", "Tổng cộng tất cả khả năng."]}, "core": ["Độ dài", "Độ trung thực", "Cập nhật", "Chăm sóc", "Cửa sổ"], "quiz": {"why": [{"q": "Vì sao câu trả lời \"LLM nhớ đến một tháng trước\" là sai?", "o": ["Vì một tháng quá dài", "Cửa sổ nhỏ thì không biết chuyện hôm qua, còn có kho lưu trữ thì có thể lấy ra chuyện của một năm trước", "Vì mô hình không biết ngày tháng"], "a": 1, "why": "Phạm vi chạm tới được quyết định bởi cơ chế bao quanh, không phải bởi mô hình.", "hint": "Hãy nhớ lại ba trục."}], "lv1": [{"q": "Kiểu nào \"chạm tới xa nhưng càng nén càng mất chi tiết\"?", "o": ["Cửa sổ ngữ cảnh", "Tóm tắt", "Mở ra đọc lại"], "a": 1, "why": "Tóm tắt thì dài nhưng độ trung thực giảm.", "hint": "Hãy nghĩ tới 2-4."}, {"q": "Trường hợp nào dù nhớ xa và chính xác vẫn ra câu trả lời sai?", "o": ["Khi ký ức đã cũ", "Khi cửa sổ lớn", "Khi mẩu ghi chú ít"], "a": 0, "why": "Nếu không cập nhật thì lấy ra đúng cái cũ.", "hint": "Đây là trục thứ ba."}], "lv2": [{"q": "Nguyên văn gần đây 600 + hồ sơ 100 + hai mẩu ghi chú 80 + câu hỏi 20 thì tổng cộng bao nhiêu mảnh?", "o": ["760 mảnh", "800 mảnh", "840 mảnh"], "a": 1, "why": "600 + 100 + 80 + 20 = 800 mảnh.", "hint": "Đó là hai mẩu ghi chú.", "kind": "Phép tính"}, {"q": "Khi tắt lớp chăm sóc, câu hỏi nào lung lay trước tiên?", "o": ["Sự thật chưa từng đổi", "Sự thật đã đổi giữa chừng (đối tác, ngày họp)", "Điều vừa nói"], "a": 1, "why": "Đây là chủ đề có cả mẩu ghi chú cũ và mới.", "hint": "Hãy nhớ lại 3-3."}], "vs": [{"q": "Loạt bài này qua mười tám trận đối đầu đi đến kết luận lặp lại nào?", "o": ["Cái lớn thắng", "Cái nhỏ thắng", "Không có ký ức tốt nhất tuyệt đối; chỉ có ký ức hợp với ghi chép và câu hỏi"], "a": 2, "why": "Cả ruồi giấm lẫn AbaBot cũng không luôn thắng.", "hint": "Hãy xem lại bảng thành tích đối đầu."}]}};
 PAGE.page=function(){
 
-/* 칸 ① 고르기 */
+/* 자리 ① 고르기 */
 var PA='one',PBv='no',PCv='no';
 function pick(){var L=['<b>Nguyên văn gần đây</b>: nối với mạch hội thoại hiện tại (luôn cần)'],why=[];
   if(PA==='one'){L.push('<b>Đọc lại mẩu ghi chú</b>: tìm đúng tài liệu có câu trả lời và đưa nguyên văn vào');why.push('Nếu câu trả lời nằm nguyên ở một chỗ, tìm rồi đọc là chính xác nhất (2-5, 3-4).');}
@@ -1125,7 +1125,7 @@ function pick(){var L=['<b>Nguyên văn gần đây</b>: nối với mạch hộ
   else{L.push('<b>Hồ sơ</b>: một ô cho mỗi chủ đề, sửa lại bằng thông tin mới');why.push('Nếu chỉ cần trạng thái hiện tại, hồ sơ viết đè trên một tờ là nhẹ và ít sai (3-2).');}
   $('#ins1').innerHTML='<p class="g">Lớp phù hợp với việc này</p><ul style="margin:6px 0 10px 18px">'+L.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'+why.map(function(x){return '<p>'+x+'</p>';}).join('');}
 toggleGroup('#gA button',function(v){PA=v;pick();});toggleGroup('#gB button',function(v){PBv=v;pick();});toggleGroup('#gC button',function(v){PCv=v;pick();});pick();
-/* 칸 ② 층 */
+/* 자리 ② 층 */
 var ON={r:true,p:true,n:true,m:true},cv2=$('#c2'),QL12=QLAB.concat(['Đối tác trước','Thứ họp trước']);
 function score(on,dep){var T=(on.r?600:0)+(on.p?100:0)+(on.n?40:0)+20,pe=dep?useProb(Math.max(0.5,(T-60)/T),dep):1,out=[];
   QIDX.forEach(function(i){var ch=FACTS[i].sup!==undefined,src=[];if(on.r&&ch)src.push(1);if(on.p)src.push(1);if(on.n)src.push(ch&&!on.m?0:1);

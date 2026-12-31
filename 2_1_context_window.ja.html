@@ -814,7 +814,7 @@ function KGIndex(){
   var cnt={};KG.nodes.forEach(function(n){cnt[n.type]=(cnt[n.type]||0)+1;});
   var ver=0;KG.nodes.forEach(function(n){(n.match||[]).forEach(function(m){if(m.verified)ver++;});});
   $('#kgStats').textContent=tpl('ノード {0} 件 · 関係 {1} 件 · {2} · 外部マッピング確認 {3} 件',KG.nodes.length,KG.edges.length,Object.keys(cnt).map(function(k){return (KG_TYPES[k]||[k])[0]+' '+cnt[k];}).join(' · '),ver);
-  // 사다리 경로
+  // 선수 경로
   var chain=KG.edges.filter(function(e){return e.p==='lab:prerequisiteOf'||e.p==='lab:hasLimitation'||e.p==='lab:addressedBy';});
   $('#kgPath').innerHTML=chain.length?chain.map(function(e){return '<span class="s on">'+lab(byId[e.s])+' → <small>'+KG_PRED[e.p]+'</small> → '+lab(byId[e.o])+'</span>';}).join(''):'<span class="s">このページにははしご鎖がありません</span>';
   $('#kgOpen').innerHTML=KG.nodes.filter(function(n){return n.type==='Question';}).map(function(n){return '<li><a href="'+n.anchor+'">'+lab(n)+'</a>'+(defn(n)?' — <span style="color:var(--muted)">'+defn(n)+'</span>':'')+'</li>';}).join('');
@@ -1017,7 +1017,7 @@ function makeLong(seed,n,d,o){o=o||{};var K=o.K||400,r=rng(seed),psi=[1],k,t,eps
   for(t=0;t<n;t++){var s=0;for(k=0;k<K;k++)s+=psi[k]*eps[t+K-k];x.push((o.level===undefined?100:o.level)+s);}return x;}
 // 이론 자기상관: 분수 차분 ρ(k)=Π (i−1+d)/(i−d)
 function rhoLong(d,k){var p=1;for(var i=1;i<=k;i++)p*=(i-1+d)/(i-d);return p;}
-// 메모 칸(지수평균) 여러 개: h_j(t)=a_j·h_j(t−1)+(1−a_j)·y(t−1). 반환 H[t][j] = t시점 예측에 쓸 수 있는 메모(어제까지 반영)
+// 메모 자리(지수평균) 여러 개: h_j(t)=a_j·h_j(t−1)+(1−a_j)·y(t−1). 반환 H[t][j] = t시점 예측에 쓸 수 있는 메모(어제까지 반영)
 function memos(y,as){var h=as.map(function(){return y[0];}),H=[];for(var t=0;t<y.length;t++){H.push(h.slice());h=h.map(function(v,j){return as[j]*v+(1-as[j])*y[t];});}return H;}
 // 최소제곱: X(행마다 특징), y → 계수 [상수, β…]
 function linfit(X,y,lam){var k=X[0].length+1,A=[],b=[],i,j,n;for(i=0;i<k;i++){A.push(new Array(k).fill(0));b.push(0);}
@@ -1026,7 +1026,7 @@ function linfit(X,y,lam){var k=X[0].length+1,A=[],b=[],i,j,n;for(i=0;i<k;i++){A.
 function linpred(beta,x){var v=beta[0];for(var j=0;j<x.length;j++)v+=beta[j+1]*x[j];return v;}
 // 창 길이별 검증 오차표: y, 훈련 [0,tr), 검증 [tr,va)
 function scoreAR(y,L,tr,va){var m=fitAR(y,L,0,tr);return {m:m,tr:mae(rollingAR(m,y,L,tr),y.slice(L,tr)),va:mae(rollingAR(m,y,tr,va),y.slice(tr,va))};}
-// 메모 모델 점수: 메모 칸 as, 훈련 [w,tr) (w=예열), 검증 [tr,va)
+// 메모 모델 점수: 메모 자리 as, 훈련 [w,tr) (w=예열), 검증 [tr,va)
 function scoreMemo(y,as,tr,va,w){w=w||30;var H=memos(y,as),beta=linfit(H.slice(w,tr),y.slice(w,tr)),p=[],q=[],t;
   for(t=w;t<tr;t++)q.push(linpred(beta,H[t]));for(t=tr;t<va;t++)p.push(linpred(beta,H[t]));
   return {beta:beta,H:H,tr:mae(q,y.slice(w,tr)),va:mae(p,y.slice(tr,va)),pred:p};}
@@ -1040,7 +1040,7 @@ function bars(ctx,W,H,vals,sel,o){var P={l:40,r:12,t:28,b:26},n=vals.length-1,iw
     if(o.xl&&o.xl(i))txt(ctx,o.xl(i),x+bw/2,H-P.b+12,{size:10,color:COL.muted,align:'center'});}
   ctx.restore();return {X:function(i){return P.l+(i-0.5)*bw;},Y:Yf,P:P,bw:bw};}
 function panel(title,cid,alt,ctrl,extra){return '';}
-// 신호 기억 과제: 첫 칸에 +1 또는 −1, 나머지는 잡음. 맨 끝에서 첫 칸의 부호를 맞힌다
+// 신호 기억 과제: 첫 자리에 +1 또는 −1, 나머지는 잡음. 맨 끝에서 첫 자리의 부호를 맞힌다
 function cueData(seed,n,T){var r=rng(seed),Xs=[],Ys=[];for(var i=0;i<n;i++){var c=r()<0.5?-1:1,s=[c];for(var t=1;t<T;t++)s.push(0.5*gauss(r));Xs.push(s);Ys.push(c);}return {X:Xs,Y:Ys};}
 function memoEnd(s,a){var h=0;s.forEach(function(v){h=a*h+(1-a)*v;});return h;}
 /* ===== 2~3부 공용: 손님과의 30일 대화 (설명용 모형) ===== */
@@ -1079,7 +1079,7 @@ function scoreRetrieve(mode,qk,newest){var ok=[],hits=[];QIDX.forEach(function(i
 // 창 안에서의 쓰임(가운데 놓침) 모형: 위치 x(0=맨 앞,1=맨 끝)에서 쓰일 확률. depth=가운데가 꺼지는 깊이
 function useProb(x,depth){return 1-depth*4*x*(1-x);}
 function scoreMiddle(W,depth){var T=Math.min(W,CHAT_DAYS*DAY_TOK),ex=QIDX.map(function(i){var a=factAge(latestOf(i));if(a>W)return 0;return useProb(1-a/T,depth);});return {ex:ex,n:ex.reduce(function(a,b){return a+b;},0),cost:T};}
-// 질문판: 질문 10개마다 맞힘 정도(0~1)를 칸으로. vals[i], 반환 높이
+// 질문판: 질문 10개마다 맞힘 정도(0~1)를 자리로. vals[i], 반환 높이
 var QLAB=['辛い食べ物','会議の曜日','報告書の表','取引先','出張先','コーヒー','予算','発表時間','口調','締め切り'];
 function drawBoard(cv,vals,title,stampText){var n=vals.length,cols=cv.clientWidth<520?2:5,rowsN=Math.ceil(n/cols),H=34+rowsN*50,W=fit(cv,H),ctx=cv.getContext('2d');ctx.clearRect(0,0,W,H);
   var gw=(W-16)/cols;txt(ctx,title||'質問 10 問',8,14,{size:11,color:COL.muted});
@@ -1114,7 +1114,7 @@ function mazeStats(G,T,N){var a=0,b=0,ta=0,tb=0;for(var s=0;s<N;s++){var mz=make
 var PAGE={"anchor": "C", "gloss": {"문맥 창": ["文脈窓 (context window)", "生成 AI", "対話型AIが一度に読んで書ける文章の量。"], "조각": ["断片（トークン）", "生成 AI", "モデルが文章を読む単位。単語より細かく分かれることもある。"], "요청": ["リクエスト", "用途", "モデルに文章を送って答えを受け取る、1回のやりとり。"], "대화 프로그램": ["チャットのプログラム", "用途", "利用者とモデルの間で過去の会話を集めてリクエストを作り、送るプログラム。"], "창": ["窓", "設定値", "一度に読める範囲。第1部では日数、第2部では欄の数で数える。"], "모델 속 숫자": ["モデル内の数字（重み）", "モデル", "モデルが学習で得た数字の集まり。会話中は変わらない。"]}, "core": ["文脈窓", "断片", "リクエスト", "チャットのプログラム"], "quiz": {"why": [{"q": "会話中、モデルの中の数字（重み）は", "o": ["話すたびに少しずつ変わる", "変わらない", "会話が終わると変わる"], "a": 1, "why": "会話は窓に入れた文章でつながっています。モデルの中の数字はそのままです。", "hint": "「よくある誤解」を思い出してください。"}], "lv1": [{"q": "1回40欄ずつ増えるとき、5回目のリクエストまでに送った欄をすべて足すといくつ？", "o": ["200欄", "600欄", "1,000欄"], "a": 1, "why": "40 × 5 × 6 ÷ 2 = 600欄です。", "hint": "40 × (1+2+3+4+5)です。", "kind": "計算"}, {"q": "過去の会話を抜いて新しい質問だけ送ると、モデルは", "o": ["過去の会話を覚えていて、続けて答える", "過去の会話を知らないまま答える", "エラーを出す"], "a": 1, "why": "モデルは何も持ち越さない。送られた文章だけを読みます。", "hint": "相談員と通話記録を思い出してください。"}], "lv2": [{"q": "1日120欄の会話で窓が600欄なら、何日分入るか？", "o": ["3日", "5日", "6日"], "a": 1, "why": "600 ÷ 120 = 5日です。", "hint": "割り算1回です。", "kind": "計算"}, {"q": "窓より長い会話で、先に切られるのは？", "o": ["一番新しい部分", "一番古い部分", "真ん中の部分"], "a": 1, "why": "このページの方式は前から切ります。", "hint": "机の上の通話記録を思い出してください。"}], "vs": [{"q": "大きい窓が勝ったこの対決で、別に検討すべきことは？", "o": ["リクエストごとに3.6倍の文章を読むという値", "大きい窓が誤った答えを出したこと", "小さい窓がルール違反をしたこと"], "a": 0, "why": "より多く当てましたが、リクエストごとに3,600欄を読んでいます。その値が次回のテーマです。", "hint": "両方の選手が読んだ欄の数を比べてみてください。"}]}};
 PAGE.page=function(){
 
-/* 칸 ① */
+/* 자리 ① */
 var NN=10,PER=40,cv=$('#c1'),cvb=$('#c1b');
 function upd1(){var cum=PER*NN*(NN+1)/2;
   kpis($('#k1'),[[NN+'回目','リクエスト','i'],[(PER*NN).toLocaleString()+'断片','今回のリクエストで送る文章','a'],[(PER*(NN-1)).toLocaleString()+'断片','その中で再び読まれる過去の会話','m'],[cum.toLocaleString()+'断片','ここまでに送った文章の合計','r']]);
@@ -1131,7 +1131,7 @@ var ph=0;addMod(cvb,function(dt){var H=150,W=fit(cvb,H),ctx=cvb.getContext('2d')
   if(cyc<0.7){rr(ctx,sx,75-th/2,56,th,4,'rgba(130,184,255,.5)',COL.info);rr(ctx,sx,75-th/2,56,5,2,COL.gfp);}
   if(cyc>0.7){rr(ctx,ex,66,44,18,4,'rgba(241,182,70,.5)',COL.amber);}
   txt(ctx,'チャットのプログラム',44,134,{size:11,color:COL.muted});txt(ctx,tpl('過去の会話 {0}欄 + 新しい質問',(PER*(NN-1)).toLocaleString()),44,22,{size:11,color:COL.info});txt(ctx,'答え',W-60,134,{size:11,color:COL.amber});stamp(ctx,W,'説明用の図');});
-/* 칸 ② */
+/* 자리 ② */
 var WW=1000,cv2=$('#c2'),cv2b=$('#c2b');
 function upd2(){var r=scoreWindow(WW),days=WW/DAY_TOK;
   kpis($('#k2'),[[WW.toLocaleString()+'断片','窓の大きさ','a'],[days>=30?'30日分すべて':f2(days,1)+'日分','窓に入る会話','i'],[r.n+' / 10','当たった質問',r.n===10?'g':(r.n>=5?'a':'r')],[r.cost.toLocaleString()+'断片','リクエスト1回で読む文章','m']]);

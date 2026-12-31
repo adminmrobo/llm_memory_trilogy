@@ -822,7 +822,7 @@ function KGIndex(){
   var cnt={};KG.nodes.forEach(function(n){cnt[n.type]=(cnt[n.type]||0)+1;});
   var ver=0;KG.nodes.forEach(function(n){(n.match||[]).forEach(function(m){if(m.verified)ver++;});});
   $('#kgStats').textContent=tpl('Tugun {0} · bogʻlanish {1} · {2} · tashqi moslik tekshirilmagan {3}',KG.nodes.length,KG.edges.length,Object.keys(cnt).map(function(k){return (KG_TYPES[k]||[k])[0]+' '+cnt[k];}).join(' · '),ver);
-  // 사다리 경로
+  // 선수 경로
   var chain=KG.edges.filter(function(e){return e.p==='lab:prerequisiteOf'||e.p==='lab:hasLimitation'||e.p==='lab:addressedBy';});
   $('#kgPath').innerHTML=chain.length?chain.map(function(e){return '<span class="s on">'+lab(byId[e.s])+' → <small>'+KG_PRED[e.p]+'</small> → '+lab(byId[e.o])+'</span>';}).join(''):'<span class="s">Bu sahifada pogʻonali zanjir yoʻq</span>';
   $('#kgOpen').innerHTML=KG.nodes.filter(function(n){return n.type==='Question';}).map(function(n){return '<li><a href="'+n.anchor+'">'+lab(n)+'</a>'+(defn(n)?' — <span style="color:var(--muted)">'+defn(n)+'</span>':'')+'</li>';}).join('');

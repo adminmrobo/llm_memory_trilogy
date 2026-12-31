@@ -814,7 +814,7 @@ function KGIndex(){
   var cnt={};KG.nodes.forEach(function(n){cnt[n.type]=(cnt[n.type]||0)+1;});
   var ver=0;KG.nodes.forEach(function(n){(n.match||[]).forEach(function(m){if(m.verified)ver++;});});
   $('#kgStats').textContent=tpl('ノード {0} 件 · 関係 {1} 件 · {2} · 外部マッピング確認 {3} 件',KG.nodes.length,KG.edges.length,Object.keys(cnt).map(function(k){return (KG_TYPES[k]||[k])[0]+' '+cnt[k];}).join(' · '),ver);
-  // 사다리 경로
+  // 선수 경로
   var chain=KG.edges.filter(function(e){return e.p==='lab:prerequisiteOf'||e.p==='lab:hasLimitation'||e.p==='lab:addressedBy';});
   $('#kgPath').innerHTML=chain.length?chain.map(function(e){return '<span class="s on">'+lab(byId[e.s])+' → <small>'+KG_PRED[e.p]+'</small> → '+lab(byId[e.o])+'</span>';}).join(''):'<span class="s">このページにははしご鎖がありません</span>';
   $('#kgOpen').innerHTML=KG.nodes.filter(function(n){return n.type==='Question';}).map(function(n){return '<li><a href="'+n.anchor+'">'+lab(n)+'</a>'+(defn(n)?' — <span style="color:var(--muted)">'+defn(n)+'</span>':'')+'</li>';}).join('');
@@ -1017,7 +1017,7 @@ function makeLong(seed,n,d,o){o=o||{};var K=o.K||400,r=rng(seed),psi=[1],k,t,eps
   for(t=0;t<n;t++){var s=0;for(k=0;k<K;k++)s+=psi[k]*eps[t+K-k];x.push((o.level===undefined?100:o.level)+s);}return x;}
 // 이론 자기상관: 분수 차분 ρ(k)=Π (i−1+d)/(i−d)
 function rhoLong(d,k){var p=1;for(var i=1;i<=k;i++)p*=(i-1+d)/(i-d);return p;}
-// 메모 칸(지수평균) 여러 개: h_j(t)=a_j·h_j(t−1)+(1−a_j)·y(t−1). 반환 H[t][j] = t시점 예측에 쓸 수 있는 메모(어제까지 반영)
+// 메모 자리(지수평균) 여러 개: h_j(t)=a_j·h_j(t−1)+(1−a_j)·y(t−1). 반환 H[t][j] = t시점 예측에 쓸 수 있는 메모(어제까지 반영)
 function memos(y,as){var h=as.map(function(){return y[0];}),H=[];for(var t=0;t<y.length;t++){H.push(h.slice());h=h.map(function(v,j){return as[j]*v+(1-as[j])*y[t];});}return H;}
 // 최소제곱: X(행마다 특징), y → 계수 [상수, β…]
 function linfit(X,y,lam){var k=X[0].length+1,A=[],b=[],i,j,n;for(i=0;i<k;i++){A.push(new Array(k).fill(0));b.push(0);}
@@ -1026,7 +1026,7 @@ function linfit(X,y,lam){var k=X[0].length+1,A=[],b=[],i,j,n;for(i=0;i<k;i++){A.
 function linpred(beta,x){var v=beta[0];for(var j=0;j<x.length;j++)v+=beta[j+1]*x[j];return v;}
 // 창 길이별 검증 오차표: y, 훈련 [0,tr), 검증 [tr,va)
 function scoreAR(y,L,tr,va){var m=fitAR(y,L,0,tr);return {m:m,tr:mae(rollingAR(m,y,L,tr),y.slice(L,tr)),va:mae(rollingAR(m,y,tr,va),y.slice(tr,va))};}
-// 메모 모델 점수: 메모 칸 as, 훈련 [w,tr) (w=예열), 검증 [tr,va)
+// 메모 모델 점수: 메모 자리 as, 훈련 [w,tr) (w=예열), 검증 [tr,va)
 function scoreMemo(y,as,tr,va,w){w=w||30;var H=memos(y,as),beta=linfit(H.slice(w,tr),y.slice(w,tr)),p=[],q=[],t;
   for(t=w;t<tr;t++)q.push(linpred(beta,H[t]));for(t=tr;t<va;t++)p.push(linpred(beta,H[t]));
   return {beta:beta,H:H,tr:mae(q,y.slice(w,tr)),va:mae(p,y.slice(tr,va)),pred:p};}
@@ -1040,7 +1040,7 @@ function bars(ctx,W,H,vals,sel,o){var P={l:40,r:12,t:28,b:26},n=vals.length-1,iw
     if(o.xl&&o.xl(i))txt(ctx,o.xl(i),x+bw/2,H-P.b+12,{size:10,color:COL.muted,align:'center'});}
   ctx.restore();return {X:function(i){return P.l+(i-0.5)*bw;},Y:Yf,P:P,bw:bw};}
 function panel(title,cid,alt,ctrl,extra){return '';}
-// 신호 기억 과제: 첫 칸에 +1 또는 −1, 나머지는 잡음. 맨 끝에서 첫 칸의 부호를 맞힌다
+// 신호 기억 과제: 첫 자리에 +1 또는 −1, 나머지는 잡음. 맨 끝에서 첫 자리의 부호를 맞힌다
 function cueData(seed,n,T){var r=rng(seed),Xs=[],Ys=[];for(var i=0;i<n;i++){var c=r()<0.5?-1:1,s=[c];for(var t=1;t<T;t++)s.push(0.5*gauss(r));Xs.push(s);Ys.push(c);}return {X:Xs,Y:Ys};}
 function memoEnd(s,a){var h=0;s.forEach(function(v){h=a*h+(1-a)*v;});return h;}
 /* ===== 2~3부 공용: 손님과의 30일 대화 (설명용 모형) ===== */
@@ -1079,7 +1079,7 @@ function scoreRetrieve(mode,qk,newest){var ok=[],hits=[];QIDX.forEach(function(i
 // 창 안에서의 쓰임(가운데 놓침) 모형: 위치 x(0=맨 앞,1=맨 끝)에서 쓰일 확률. depth=가운데가 꺼지는 깊이
 function useProb(x,depth){return 1-depth*4*x*(1-x);}
 function scoreMiddle(W,depth){var T=Math.min(W,CHAT_DAYS*DAY_TOK),ex=QIDX.map(function(i){var a=factAge(latestOf(i));if(a>W)return 0;return useProb(1-a/T,depth);});return {ex:ex,n:ex.reduce(function(a,b){return a+b;},0),cost:T};}
-// 질문판: 질문 10개마다 맞힘 정도(0~1)를 칸으로. vals[i], 반환 높이
+// 질문판: 질문 10개마다 맞힘 정도(0~1)를 자리로. vals[i], 반환 높이
 var QLAB=['辛い食べ物','会議の曜日','報告書の表','取引先','出張先','コーヒー','予算','発表時間','口調','締め切り'];
 function drawBoard(cv,vals,title,stampText){var n=vals.length,cols=cv.clientWidth<520?2:5,rowsN=Math.ceil(n/cols),H=34+rowsN*50,W=fit(cv,H),ctx=cv.getContext('2d');ctx.clearRect(0,0,W,H);
   var gw=(W-16)/cols;txt(ctx,title||'質問 10 問',8,14,{size:11,color:COL.muted});
@@ -1117,7 +1117,7 @@ PAGE.page=function(){
 var Y=makeSeries(2026,300,{}),DS=deseason(Y,200),RE=DS.e,A=[0],AR_=[0],k;
 for(k=1;k<=35;k++){A.push(acf(Y,k,0,200));AR_.push(acf(RE,k,0,200));}
 var S1=scoreAR(RE,1,200,250),S28=scoreAR(RE,28,200,250);PAGE._T={A:A,Ar:AR_,s1:S1.va,s28:S28.va,phi:S1.m.phi[0]};
-/* 칸 ① */
+/* 자리 ① */
 var K=7,cv=$('#c1'),cvb=$('#c1b');
 function upd1(){var v=A[K];
   kpis($('#k1'),[[tpl('{0} 日前',K),'選んだ日数','a'],[(v>=0?'+':'−')+f2(Math.abs(v),2),'今日の値との相関',v>0.3?'g':(v<-0.3?'r':'')],[K%7===0?'同じ曜日':'違う曜日','曜日の関係','m'],[Math.abs(v)>0.5?'はっきり':(Math.abs(v)>0.2?'弱い':'ほぼなし'),'こだま','i']]);
@@ -1135,7 +1135,7 @@ addMod(cvb,function(){var H=260,W=fit(cvb,H),ctx=cvb.getContext('2d');ctx.clearR
   for(var t=K;t<200;t++){ctx.beginPath();ctx.arc(X(Y[t-K]),Yf(Y[t]),2.6,0,7);ctx.fill();}
   txt(ctx,tpl('{0}日前の売上 →',K),P.l+iw/2,H-10,{size:11,color:COL.muted,align:'center'});txt(ctx,'↑ その日の売上',P.l+4,P.t+10,{size:11,color:COL.muted});
   txt(ctx,tpl('相関 {0}',f2(A[K],2)),W-P.r-6,P.t+ih-10,{size:13,color:COL.amber,align:'right',w:'700'});stamp(ctx,W,'説明用モデル · 実データではない');});
-/* 칸 ② */
+/* 자리 ② */
 var PH=0.5,SH=false,cv2=$('#c2'),cv2b=$('#c2b');
 function upd2(){var hl=Math.log(0.5)/Math.log(PH),d10=Math.ceil(Math.log(0.1)/Math.log(PH));
   kpis($('#k2'),[[f2(PH,2),'一日後に残る割合','a'],[tpl('{0} 日',f2(hl,1)),'半減期（半分になる日数）','g'],[f2(Math.pow(PH,7)*100,1)+'%','七日後に残る大きさ','m'],[tpl('{0} 日',d10),'10%を下回る日','r']]);

@@ -814,7 +814,7 @@ function KGIndex(){
   var cnt={};KG.nodes.forEach(function(n){cnt[n.type]=(cnt[n.type]||0)+1;});
   var ver=0;KG.nodes.forEach(function(n){(n.match||[]).forEach(function(m){if(m.verified)ver++;});});
   $('#kgStats').textContent=tpl('节点{0}个 · 关系{1}个 · {2} · 待确认外部映射{3}个',KG.nodes.length,KG.edges.length,Object.keys(cnt).map(function(k){return (KG_TYPES[k]||[k])[0]+' '+cnt[k];}).join(' · '),ver);
-  // 사다리 경로
+  // 선수 경로
   var chain=KG.edges.filter(function(e){return e.p==='lab:prerequisiteOf'||e.p==='lab:hasLimitation'||e.p==='lab:addressedBy';});
   $('#kgPath').innerHTML=chain.length?chain.map(function(e){return '<span class="s on">'+lab(byId[e.s])+' → <small>'+KG_PRED[e.p]+'</small> → '+lab(byId[e.o])+'</span>';}).join(''):'<span class="s">本页没有阶梯链</span>';
   $('#kgOpen').innerHTML=KG.nodes.filter(function(n){return n.type==='Question';}).map(function(n){return '<li><a href="'+n.anchor+'">'+lab(n)+'</a>'+(defn(n)?' — <span style="color:var(--muted)">'+defn(n)+'</span>':'')+'</li>';}).join('');
@@ -1017,7 +1017,7 @@ function makeLong(seed,n,d,o){o=o||{};var K=o.K||400,r=rng(seed),psi=[1],k,t,eps
   for(t=0;t<n;t++){var s=0;for(k=0;k<K;k++)s+=psi[k]*eps[t+K-k];x.push((o.level===undefined?100:o.level)+s);}return x;}
 // 이론 자기상관: 분수 차분 ρ(k)=Π (i−1+d)/(i−d)
 function rhoLong(d,k){var p=1;for(var i=1;i<=k;i++)p*=(i-1+d)/(i-d);return p;}
-// 메모 칸(지수평균) 여러 개: h_j(t)=a_j·h_j(t−1)+(1−a_j)·y(t−1). 반환 H[t][j] = t시점 예측에 쓸 수 있는 메모(어제까지 반영)
+// 메모 자리(지수평균) 여러 개: h_j(t)=a_j·h_j(t−1)+(1−a_j)·y(t−1). 반환 H[t][j] = t시점 예측에 쓸 수 있는 메모(어제까지 반영)
 function memos(y,as){var h=as.map(function(){return y[0];}),H=[];for(var t=0;t<y.length;t++){H.push(h.slice());h=h.map(function(v,j){return as[j]*v+(1-as[j])*y[t];});}return H;}
 // 최소제곱: X(행마다 특징), y → 계수 [상수, β…]
 function linfit(X,y,lam){var k=X[0].length+1,A=[],b=[],i,j,n;for(i=0;i<k;i++){A.push(new Array(k).fill(0));b.push(0);}
@@ -1026,7 +1026,7 @@ function linfit(X,y,lam){var k=X[0].length+1,A=[],b=[],i,j,n;for(i=0;i<k;i++){A.
 function linpred(beta,x){var v=beta[0];for(var j=0;j<x.length;j++)v+=beta[j+1]*x[j];return v;}
 // 창 길이별 검증 오차표: y, 훈련 [0,tr), 검증 [tr,va)
 function scoreAR(y,L,tr,va){var m=fitAR(y,L,0,tr);return {m:m,tr:mae(rollingAR(m,y,L,tr),y.slice(L,tr)),va:mae(rollingAR(m,y,tr,va),y.slice(tr,va))};}
-// 메모 모델 점수: 메모 칸 as, 훈련 [w,tr) (w=예열), 검증 [tr,va)
+// 메모 모델 점수: 메모 자리 as, 훈련 [w,tr) (w=예열), 검증 [tr,va)
 function scoreMemo(y,as,tr,va,w){w=w||30;var H=memos(y,as),beta=linfit(H.slice(w,tr),y.slice(w,tr)),p=[],q=[],t;
   for(t=w;t<tr;t++)q.push(linpred(beta,H[t]));for(t=tr;t<va;t++)p.push(linpred(beta,H[t]));
   return {beta:beta,H:H,tr:mae(q,y.slice(w,tr)),va:mae(p,y.slice(tr,va)),pred:p};}
@@ -1040,7 +1040,7 @@ function bars(ctx,W,H,vals,sel,o){var P={l:40,r:12,t:28,b:26},n=vals.length-1,iw
     if(o.xl&&o.xl(i))txt(ctx,o.xl(i),x+bw/2,H-P.b+12,{size:10,color:COL.muted,align:'center'});}
   ctx.restore();return {X:function(i){return P.l+(i-0.5)*bw;},Y:Yf,P:P,bw:bw};}
 function panel(title,cid,alt,ctrl,extra){return '';}
-// 신호 기억 과제: 첫 칸에 +1 또는 −1, 나머지는 잡음. 맨 끝에서 첫 칸의 부호를 맞힌다
+// 신호 기억 과제: 첫 자리에 +1 또는 −1, 나머지는 잡음. 맨 끝에서 첫 자리의 부호를 맞힌다
 function cueData(seed,n,T){var r=rng(seed),Xs=[],Ys=[];for(var i=0;i<n;i++){var c=r()<0.5?-1:1,s=[c];for(var t=1;t<T;t++)s.push(0.5*gauss(r));Xs.push(s);Ys.push(c);}return {X:Xs,Y:Ys};}
 function memoEnd(s,a){var h=0;s.forEach(function(v){h=a*h+(1-a)*v;});return h;}
 /* ===== 2~3부 공용: 손님과의 30일 대화 (설명용 모형) ===== */
@@ -1079,7 +1079,7 @@ function scoreRetrieve(mode,qk,newest){var ok=[],hits=[];QIDX.forEach(function(i
 // 창 안에서의 쓰임(가운데 놓침) 모형: 위치 x(0=맨 앞,1=맨 끝)에서 쓰일 확률. depth=가운데가 꺼지는 깊이
 function useProb(x,depth){return 1-depth*4*x*(1-x);}
 function scoreMiddle(W,depth){var T=Math.min(W,CHAT_DAYS*DAY_TOK),ex=QIDX.map(function(i){var a=factAge(latestOf(i));if(a>W)return 0;return useProb(1-a/T,depth);});return {ex:ex,n:ex.reduce(function(a,b){return a+b;},0),cost:T};}
-// 질문판: 질문 10개마다 맞힘 정도(0~1)를 칸으로. vals[i], 반환 높이
+// 질문판: 질문 10개마다 맞힘 정도(0~1)를 자리로. vals[i], 반환 높이
 var QLAB=['spicy food','meeting day','report table','client','出差地','coffee','budget','presentation time','tone','deadline'];
 function drawBoard(cv,vals,title,stampText){var n=vals.length,cols=cv.clientWidth<520?2:5,rowsN=Math.ceil(n/cols),H=34+rowsN*50,W=fit(cv,H),ctx=cv.getContext('2d');ctx.clearRect(0,0,W,H);
   var gw=(W-16)/cols;txt(ctx,title||'10 questions',8,14,{size:11,color:COL.muted});
@@ -1114,7 +1114,7 @@ function mazeStats(G,T,N){var a=0,b=0,ta=0,tb=0;for(var s=0;s<N;s++){var mz=make
 var PAGE={"anchor": "C", "gloss": {"문맥 창": ["context window", "generative AI", "对话式AI一次能读写的文字量。"], "조각": ["片段 (token)", "generative AI", "模型读文字的单位。有时比词还要细碎。"], "요청": ["请求", "用途", "向模型发送文字并获得回答的一次来回。"], "대화 프로그램": ["对话程序", "用途", "在用户和模型之间汇集历史对话、生成请求并发送出去的程序。"], "창": ["窗口", "setting value", "一次能读写的范围。第 1 部用天数计量，第 2 部用片段数计量。"], "모델 속 숫자": ["模型里的数字（权重）", "模型", "模型通过学习得到的数字。对话过程中不会改变。"]}, "core": ["上下文窗口", "片段", "请求", "对话程序"], "quiz": {"why": [{"q": "对话过程中，模型里的数字（权重）", "o": ["每次说话都会有所改变", "不会改变", "对话结束后才会改变"], "a": 1, "why": "对话是靠放进窗口的文字来连接的。模型里的数字始终不变。", "hint": "想想“常见的误解”。"}], "lv1": [{"q": "每次增加 40 个片段，到第 5 次请求为止，把发送过的片段全部加起来是多少？", "o": ["200 个片段", "600 个片段", "1,000个片段"], "a": 1, "why": "40 × 5 × 6 ÷ 2 = 600 个片段。", "hint": "40 × (1+2+3+4+5)。", "kind": "计算"}, {"q": "如果去掉历史对话，只发送新问题，模型会", "o": ["记住历史对话并接着回答", "在不知道历史对话的情况下回答", "出错"], "a": 1, "why": "模型什么也不保存，只读你发来的文字。", "hint": "想想客服和通话记录。"}], "lv2": [{"q": "每天 120 个片段的对话中，窗口为 600 个片段时，能装下几天的量？", "o": ["3 天", "5 天", "6 天"], "a": 1, "why": "600 ÷ 120 = 5 天。", "hint": "只需一次除法。", "kind": "计算"}, {"q": "比窗口长的对话中，先被截掉的是哪一部分？", "o": ["最近的部分", "最旧的部分", "中间的部分"], "a": 1, "why": "本页的方式是从前面开始截断。", "hint": "想想桌上的通话记录。"}], "vs": [{"q": "在这场大窗口获胜的对决中，需要单独审视的是什么？", "o": ["每次请求读取的片段是 3.6 倍这一数值", "大窗口给出了错误的答案", "小窗口犯规了"], "a": 0, "why": "答对得更多了，但每次请求都读了3,600个片段。这个成本就是下一篇的主题。", "hint": "比较两位选手读取的片段数吧。"}]}};
 PAGE.page=function(){
 
-/* 칸 ① */
+/* 자리 ① */
 var NN=10,PER=40,cv=$('#c1'),cvb=$('#c1b');
 function upd1(){var cum=PER*NN*(NN+1)/2;
   kpis($('#k1'),[[NN+'第','请求','i'],[(PER*NN).toLocaleString()+'片段','本次请求发送的文字','a'],[(PER*(NN-1)).toLocaleString()+'片段','其中再次读取的历史对话','m'],[cum.toLocaleString()+'片段','截至目前发送文字的总和','r']]);
@@ -1131,7 +1131,7 @@ var ph=0;addMod(cvb,function(dt){var H=150,W=fit(cvb,H),ctx=cvb.getContext('2d')
   if(cyc<0.7){rr(ctx,sx,75-th/2,56,th,4,'rgba(130,184,255,.5)',COL.info);rr(ctx,sx,75-th/2,56,5,2,COL.gfp);}
   if(cyc>0.7){rr(ctx,ex,66,44,18,4,'rgba(241,182,70,.5)',COL.amber);}
   txt(ctx,'对话程序',44,134,{size:11,color:COL.muted});txt(ctx,tpl('历史对话 {0} 个片段 + 新问题',(PER*(NN-1)).toLocaleString()),44,22,{size:11,color:COL.info});txt(ctx,'回答',W-60,134,{size:11,color:COL.amber});stamp(ctx,W,'Illustrative diagram');});
-/* 칸 ② */
+/* 자리 ② */
 var WW=1000,cv2=$('#c2'),cv2b=$('#c2b');
 function upd2(){var r=scoreWindow(WW),days=WW/DAY_TOK;
   kpis($('#k2'),[[WW.toLocaleString()+'片段','窗口大小','a'],[days>=30?'全部 30 天':f2(days,1)+'天','窗口中装下的对话','i'],[r.n+' / 10','答对的问题',r.n===10?'g':(r.n>=5?'a':'r')],[r.cost.toLocaleString()+'片段','每次请求读取的文字','m']]);

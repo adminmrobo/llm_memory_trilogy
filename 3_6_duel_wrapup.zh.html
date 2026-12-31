@@ -814,7 +814,7 @@ function KGIndex(){
   var cnt={};KG.nodes.forEach(function(n){cnt[n.type]=(cnt[n.type]||0)+1;});
   var ver=0;KG.nodes.forEach(function(n){(n.match||[]).forEach(function(m){if(m.verified)ver++;});});
   $('#kgStats').textContent=tpl('节点{0}个 · 关系{1}个 · {2} · 待确认外部映射{3}个',KG.nodes.length,KG.edges.length,Object.keys(cnt).map(function(k){return (KG_TYPES[k]||[k])[0]+' '+cnt[k];}).join(' · '),ver);
-  // 사다리 경로
+  // 선수 경로
   var chain=KG.edges.filter(function(e){return e.p==='lab:prerequisiteOf'||e.p==='lab:hasLimitation'||e.p==='lab:addressedBy';});
   $('#kgPath').innerHTML=chain.length?chain.map(function(e){return '<span class="s on">'+lab(byId[e.s])+' → <small>'+KG_PRED[e.p]+'</small> → '+lab(byId[e.o])+'</span>';}).join(''):'<span class="s">本页没有阶梯链</span>';
   $('#kgOpen').innerHTML=KG.nodes.filter(function(n){return n.type==='Question';}).map(function(n){return '<li><a href="'+n.anchor+'">'+lab(n)+'</a>'+(defn(n)?' — <span style="color:var(--muted)">'+defn(n)+'</span>':'')+'</li>';}).join('');
@@ -1017,7 +1017,7 @@ function makeLong(seed,n,d,o){o=o||{};var K=o.K||400,r=rng(seed),psi=[1],k,t,eps
   for(t=0;t<n;t++){var s=0;for(k=0;k<K;k++)s+=psi[k]*eps[t+K-k];x.push((o.level===undefined?100:o.level)+s);}return x;}
 // 이론 자기상관: 분수 차분 ρ(k)=Π (i−1+d)/(i−d)
 function rhoLong(d,k){var p=1;for(var i=1;i<=k;i++)p*=(i-1+d)/(i-d);return p;}
-// 메모 칸(지수평균) 여러 개: h_j(t)=a_j·h_j(t−1)+(1−a_j)·y(t−1). 반환 H[t][j] = t시점 예측에 쓸 수 있는 메모(어제까지 반영)
+// 메모 자리(지수평균) 여러 개: h_j(t)=a_j·h_j(t−1)+(1−a_j)·y(t−1). 반환 H[t][j] = t시점 예측에 쓸 수 있는 메모(어제까지 반영)
 function memos(y,as){var h=as.map(function(){return y[0];}),H=[];for(var t=0;t<y.length;t++){H.push(h.slice());h=h.map(function(v,j){return as[j]*v+(1-as[j])*y[t];});}return H;}
 // 최소제곱: X(행마다 특징), y → 계수 [상수, β…]
 function linfit(X,y,lam){var k=X[0].length+1,A=[],b=[],i,j,n;for(i=0;i<k;i++){A.push(new Array(k).fill(0));b.push(0);}
@@ -1026,7 +1026,7 @@ function linfit(X,y,lam){var k=X[0].length+1,A=[],b=[],i,j,n;for(i=0;i<k;i++){A.
 function linpred(beta,x){var v=beta[0];for(var j=0;j<x.length;j++)v+=beta[j+1]*x[j];return v;}
 // 창 길이별 검증 오차표: y, 훈련 [0,tr), 검증 [tr,va)
 function scoreAR(y,L,tr,va){var m=fitAR(y,L,0,tr);return {m:m,tr:mae(rollingAR(m,y,L,tr),y.slice(L,tr)),va:mae(rollingAR(m,y,tr,va),y.slice(tr,va))};}
-// 메모 모델 점수: 메모 칸 as, 훈련 [w,tr) (w=예열), 검증 [tr,va)
+// 메모 모델 점수: 메모 자리 as, 훈련 [w,tr) (w=예열), 검증 [tr,va)
 function scoreMemo(y,as,tr,va,w){w=w||30;var H=memos(y,as),beta=linfit(H.slice(w,tr),y.slice(w,tr)),p=[],q=[],t;
   for(t=w;t<tr;t++)q.push(linpred(beta,H[t]));for(t=tr;t<va;t++)p.push(linpred(beta,H[t]));
   return {beta:beta,H:H,tr:mae(q,y.slice(w,tr)),va:mae(p,y.slice(tr,va)),pred:p};}
@@ -1040,7 +1040,7 @@ function bars(ctx,W,H,vals,sel,o){var P={l:40,r:12,t:28,b:26},n=vals.length-1,iw
     if(o.xl&&o.xl(i))txt(ctx,o.xl(i),x+bw/2,H-P.b+12,{size:10,color:COL.muted,align:'center'});}
   ctx.restore();return {X:function(i){return P.l+(i-0.5)*bw;},Y:Yf,P:P,bw:bw};}
 function panel(title,cid,alt,ctrl,extra){return '';}
-// 신호 기억 과제: 첫 칸에 +1 또는 −1, 나머지는 잡음. 맨 끝에서 첫 칸의 부호를 맞힌다
+// 신호 기억 과제: 첫 자리에 +1 또는 −1, 나머지는 잡음. 맨 끝에서 첫 자리의 부호를 맞힌다
 function cueData(seed,n,T){var r=rng(seed),Xs=[],Ys=[];for(var i=0;i<n;i++){var c=r()<0.5?-1:1,s=[c];for(var t=1;t<T;t++)s.push(0.5*gauss(r));Xs.push(s);Ys.push(c);}return {X:Xs,Y:Ys};}
 function memoEnd(s,a){var h=0;s.forEach(function(v){h=a*h+(1-a)*v;});return h;}
 /* ===== 2~3부 공용: 손님과의 30일 대화 (설명용 모형) ===== */
@@ -1079,7 +1079,7 @@ function scoreRetrieve(mode,qk,newest){var ok=[],hits=[];QIDX.forEach(function(i
 // 창 안에서의 쓰임(가운데 놓침) 모형: 위치 x(0=맨 앞,1=맨 끝)에서 쓰일 확률. depth=가운데가 꺼지는 깊이
 function useProb(x,depth){return 1-depth*4*x*(1-x);}
 function scoreMiddle(W,depth){var T=Math.min(W,CHAT_DAYS*DAY_TOK),ex=QIDX.map(function(i){var a=factAge(latestOf(i));if(a>W)return 0;return useProb(1-a/T,depth);});return {ex:ex,n:ex.reduce(function(a,b){return a+b;},0),cost:T};}
-// 질문판: 질문 10개마다 맞힘 정도(0~1)를 칸으로. vals[i], 반환 높이
+// 질문판: 질문 10개마다 맞힘 정도(0~1)를 자리로. vals[i], 반환 높이
 var QLAB=['spicy food','meeting day','report table','client','出差地','coffee','budget','presentation time','tone','deadline'];
 function drawBoard(cv,vals,title,stampText){var n=vals.length,cols=cv.clientWidth<520?2:5,rowsN=Math.ceil(n/cols),H=34+rowsN*50,W=fit(cv,H),ctx=cv.getContext('2d');ctx.clearRect(0,0,W,H);
   var gw=(W-16)/cols;txt(ctx,title||'10 questions',8,14,{size:11,color:COL.muted});
@@ -1114,7 +1114,7 @@ function mazeStats(G,T,N){var a=0,b=0,ta=0,tb=0;for(var s=0;s<N;s++){var mz=make
 var PAGE={"anchor": "C", "gloss": {"길이": ["长度", "本系列的轴", "答案能触达多远过去的信息。"], "충실도": ["忠实度", "本系列的轴", "触达的信息与原始内容相比，有多少仍然一致。"], "갱신": ["更新", "本系列的轴", "变化的事实能多快、多准确地被反映。"], "프로필": ["档案", "写的位置", "每个主题保留一格，新话到来时就改写的记忆。"], "쪽지": ["便条", "本系列的别称", "把对话中说出的一句话连同日期记下，放进抽屉。"], "돌보기": ["记忆维护（保持）", "记忆管理", "找出矛盾的记忆，标出当前正确的内容，并留下历史。"], "창": ["上下文窗口", "generative AI", "一次能读取的文字范围。"], "서랍": ["抽屉（外部存储）", "本系列的别称", "在模型之外保存记录的地方。"], "기대값": ["期望值", "概率", "把所有可能性加起来的值。"]}, "core": ["长度", "忠实度", "更新", "维护", "窗口"], "quiz": {"why": [{"q": "“LLM 能记住一个月前的事”这个回答为什么是错的？", "o": ["一个月太长了", "窗口小的话连昨天的事都不知道，有抽屉的话一年前的事也能取出来", "模型不知道日期"], "a": 1, "why": "能触达多远，由包裹模型的系统而不是模型本身决定。", "hint": "请回想三条轴。"}], "lv1": [{"q": "“能记得远，但每压缩一次细节就丢失一些”，是哪一种方式？", "o": ["上下文窗口", "摘要", "取出阅读"], "a": 1, "why": "摘要长度虽长，但忠实度会下降。", "hint": "请回想 2-4。"}, {"q": "即使记得远、记得准，什么情况下仍会给出错误答案？", "o": ["记忆过时时", "窗口很大时", "便签很少时"], "a": 0, "why": "若不更新，就会准确地取出过时的内容。", "hint": "这是第三条轴。"}], "lv2": [{"q": "最近原文 600 + 档案 100 + 两张便签 80 + 问题 20，合计多少词元？", "o": ["760 个词元", "800 个词元", "840 个词元"], "a": 1, "why": "600 + 100 + 80 + 20 = 800 个词元。", "hint": "有两张便签。", "kind": "计算"}, {"q": "关掉维护层时，最先出错的问题是哪一类？", "o": ["从未改变过的事实", "中途改变的事实（交易对象、会议星期）", "刚刚说过的话"], "a": 1, "why": "同一主题下新旧便签并存的情况。", "hint": "请回想 3-3。"}], "vs": [{"q": "本系列通过十八场对决反复得出的结论是什么？", "o": ["大的赢", "小的赢", "没有最好的记忆，只有适合记录和问题的记忆"], "a": 2, "why": "果蝇和算盘宝都不是每次都赢。", "hint": "请再看一次对决战绩表。"}]}};
 PAGE.page=function(){
 
-/* 칸 ① 고르기 */
+/* 자리 ① 고르기 */
 var PA='one',PBv='no',PCv='no';
 function pick(){var L=['<b>最近原文</b>：承接当前对话的脉络（始终需要）'],why=[];
   if(PA==='one'){L.push('<b>找回备忘</b>：找到写有答案的那份资料，原样放进去');why.push('答案完整地留在某一处时，翻阅找寻最准确（2-5、3-4）。');}
@@ -1125,7 +1125,7 @@ function pick(){var L=['<b>最近原文</b>：承接当前对话的脉络（始�
   else{L.push('<b>档案</b>：每个主题一格，用新信息改写');why.push('只需要当前状态时，一张改写式档案更轻便，也不容易出错（3-2）。');}
   $('#ins1').innerHTML='<p class="g">适合这项工作的层</p><ul style="margin:6px 0 10px 18px">'+L.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'+why.map(function(x){return '<p>'+x+'</p>';}).join('');}
 toggleGroup('#gA button',function(v){PA=v;pick();});toggleGroup('#gB button',function(v){PBv=v;pick();});toggleGroup('#gC button',function(v){PCv=v;pick();});pick();
-/* 칸 ② 층 */
+/* 자리 ② 층 */
 var ON={r:true,p:true,n:true,m:true},cv2=$('#c2'),QL12=QLAB.concat(['前合作方','前会议星期']);
 function score(on,dep){var T=(on.r?600:0)+(on.p?100:0)+(on.n?40:0)+20,pe=dep?useProb(Math.max(0.5,(T-60)/T),dep):1,out=[];
   QIDX.forEach(function(i){var ch=FACTS[i].sup!==undefined,src=[];if(on.r&&ch)src.push(1);if(on.p)src.push(1);if(on.n)src.push(ch&&!on.m?0:1);
