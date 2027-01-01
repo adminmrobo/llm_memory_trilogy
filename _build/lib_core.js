@@ -414,9 +414,9 @@ function KGIndex(){
   var cnt={};KG.nodes.forEach(function(n){cnt[n.type]=(cnt[n.type]||0)+1;});
   var ver=0;KG.nodes.forEach(function(n){(n.match||[]).forEach(function(m){if(m.verified)ver++;});});
   $('#kgStats').textContent=tpl('노드 {0}개 · 관계 {1}개 · {2} · 외부 매핑 확인 {3}개',KG.nodes.length,KG.edges.length,Object.keys(cnt).map(function(k){return (KG_TYPES[k]||[k])[0]+' '+cnt[k];}).join(' · '),ver);
-  // 사다리 경로
+  // 선수 경로
   var chain=KG.edges.filter(function(e){return e.p==='lab:prerequisiteOf'||e.p==='lab:hasLimitation'||e.p==='lab:addressedBy';});
-  $('#kgPath').innerHTML=chain.length?chain.map(function(e){return '<span class="s on">'+lab(byId[e.s])+' → <small>'+KG_PRED[e.p]+'</small> → '+lab(byId[e.o])+'</span>';}).join(''):'<span class="s">이 페이지에는 사다리 사슬이 없어요</span>';
+  $('#kgPath').innerHTML=chain.length?chain.map(function(e){return '<span class="s on">'+lab(byId[e.s])+' → <small>'+KG_PRED[e.p]+'</small> → '+lab(byId[e.o])+'</span>';}).join(''):'<span class="s">이 페이지에는 선수 사슬이 없어요</span>';
   $('#kgOpen').innerHTML=KG.nodes.filter(function(n){return n.type==='Question';}).map(function(n){return '<li><a href="'+n.anchor+'">'+lab(n)+'</a>'+(defn(n)?' — <span style="color:var(--muted)">'+defn(n)+'</span>':'')+'</li>';}).join('');
   // 빠른 내보내기
   $('#kgJson').addEventListener('click',function(){download(new Blob([JSON.stringify(KG,null,2)],{type:'application/json'}),'kg_'+KG.page+'.json');});

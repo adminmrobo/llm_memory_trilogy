@@ -708,7 +708,7 @@
    "id": "lab:concept/running-memo",
    "type": "Concept",
    "label": {
-    "ko": "메모 한 칸 (지수 평균)",
+    "ko": "메모 한 자리 (지수 평균)",
     "en": "running memo (exponential average)"
    },
    "firstPage": "mem3_1-4",
@@ -756,7 +756,7 @@
    "id": "lab:concept/multi-timescale",
    "type": "Concept",
    "label": {
-    "ko": "속도가 다른 메모 여러 칸",
+    "ko": "속도가 다른 메모 여러 자리",
     "en": "multiple timescales"
    },
    "firstPage": "mem3_1-4",
@@ -840,7 +840,7 @@
    "id": "lab:claim/elman-srn",
    "type": "Claim",
    "label": {
-    "ko": "단순 순환 신경망은 앞 칸의 상태를 다음 칸의 입력으로 되돌려 시간의 구조를 배운다",
+    "ko": "단순 순환 신경망은 앞 자리의 상태를 다음 자리의 입력으로 되돌려 시간의 구조를 배운다",
     "en": ""
    },
    "firstPage": "mem3_1-4",
@@ -852,7 +852,7 @@
    "id": "lab:claim/bengio-vanishing",
    "type": "Claim",
    "label": {
-    "ko": "순환 신경망에서 먼 칸으로 되돌아가는 학습 신호는 칸 수에 따라 지수적으로 줄거나 커진다",
+    "ko": "순환 신경망에서 먼 자리로 되돌아가는 학습 신호는 자리 개수에 따라 지수적으로 줄거나 커진다",
     "en": ""
    },
    "firstPage": "mem3_1-4",
@@ -936,7 +936,7 @@
    "id": "lab:limitation/fixed-cells",
    "type": "Limitation",
    "label": {
-    "ko": "메모 칸 수는 정해져 있다",
+    "ko": "메모 자리 개수는 정해져 있다",
     "en": "fixed memory size"
    },
    "firstPage": "mem3_1-5",
@@ -948,7 +948,7 @@
    "id": "lab:question/mem-1-5-core",
    "type": "Question",
    "label": {
-    "ko": "30칸 전에 들은 한마디를 잡음 속에서 끝까지 붙들 수 있을까?",
+    "ko": "30개 자리 전에 들은 한마디를 잡음 속에서 끝까지 붙들 수 있을까?",
     "en": ""
    },
    "firstPage": "mem3_1-5",
@@ -960,7 +960,7 @@
    "id": "lab:question/mem-beyond-cells",
    "type": "Question",
    "label": {
-    "ko": "칸 수가 정해진 메모에 담기지 않는 긴 글은 어떻게 기억할까?",
+    "ko": "자리 개수가 정해진 메모에 담기지 않는 긴 글은 어떻게 기억할까?",
     "en": ""
    },
    "firstPage": "mem3_1-5",
@@ -972,7 +972,7 @@
    "id": "lab:claim/lstm-1997",
    "type": "Claim",
    "label": {
-    "ko": "LSTM은 오차 신호가 줄지 않고 지나가는 길을 두어 먼 칸의 의존을 배우도록 제안되었다",
+    "ko": "LSTM은 오차 신호가 줄지 않고 지나가는 길을 두어 먼 자리의 의존을 배우도록 제안되었다",
     "en": ""
    },
    "firstPage": "mem3_1-5",
@@ -2241,7 +2241,7 @@
    "id": "lab:question/mem-3-4-core",
    "type": "Question",
    "label": {
-    "ko": "서랍 전체를 읽고 나서, 질문에 필요한 것만 열여섯 칸에 담아 넘길 수 있을까?",
+    "ko": "서랍 전체를 읽고 나서, 질문에 필요한 것만 열여섯 자리에 담아 넘길 수 있을까?",
     "en": ""
    },
    "firstPage": "mem3_3-4",

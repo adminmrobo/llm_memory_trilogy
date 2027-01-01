@@ -12,7 +12,7 @@ PAGES=[ # (번호, 파일, 짧은 제목)
 NAME={'doc':'박사','asst':'조수(하루)','fly':'초파리 연구원','robo':'주판봇','sia':'인턴 시아','moa':'인턴 모아'}
 ABBR={'AR':'자기회귀(AutoRegressive). 자기 과거 값으로 다음 값을 짐작하는 방법.','ARIMA':'AR에 두 가지 손질을 더한 오래된 시계열 예측 방법.',
  'ACF':'자기상관 함수(AutoCorrelation Function). 며칠 전 값과 오늘 값이 얼마나 함께 움직이는지 날 수별로 잰 것.',
- 'ARFIMA':'천천히 꺼지는 메아리를 담도록 ARIMA를 넓힌 방법. F는 “분수(Fractional)”.','RNN':'순환 신경망(Recurrent Neural Network). 한 칸씩 읽으며 메모를 고쳐 쓰는 신경망.',
+ 'ARFIMA':'천천히 꺼지는 메아리를 담도록 ARIMA를 넓힌 방법. F는 “분수(Fractional)”.','RNN':'순환 신경망(Recurrent Neural Network). 한 자리씩 읽으며 메모를 고쳐 쓰는 신경망.',
  'LSTM':'장단기 기억(Long Short-Term Memory) 신경망. 지우개와 펜이 달린 메모장을 가진 RNN.','LLM':'대규모 언어 모델(Large Language Model). 대화형 AI의 몸통.',
  'MAE':'평균 절대 오차(Mean Absolute Error). 평균적으로 얼마나 빗나갔는지.','RAG':'검색 증강 생성(Retrieval-Augmented Generation). 바깥 문서를 찾아 와 읽고 답하는 방식.',
  'KV 캐시':'이미 읽은 글의 계산 결과를 잠깐 보관해 다시 쓰는 장치. 대화가 끝나면 사라진다.','API':'프로그램끼리 주고받는 창구. 여기서는 모델을 불러 쓰는 통로.','QA':'질의응답(Question Answering).'}
@@ -22,6 +22,7 @@ def _r(id,typ,title,authors,year,note,ver,row,**kw):
     d.update(kw); d['lab']={'role':'background','verified':ver,'checkedBy':'AI 보조 정리 2026-11-12','note':note,'work':'lab:work/'+id}; d['_row']=row; return d
 AI='저자·제목·연도는 널리 인용되는 서지. 권·쪽수는 원문 확인 필요'
 REFDB={r['id']:r for r in [
+ _r('letta2026swarm','webpage','Studying Swarm Architectures',['Letta'],2026,'여럿이 만든 기억 파일의 통과율 출처. 저자 보고값이며 재현 보고는 없음 — 확인 필요',V(True,True,True,True,False,False),'Letta (2026-12-29). <i>Studying Swarm Architectures</i>. <a href="https://www.letta.com/blog/studying-swarm-architectures/">letta.com</a>',URL='https://www.letta.com/blog/studying-swarm-architectures/'),
  _r('box1970time','book','Time Series Analysis: Forecasting and Control',['Box, George E. P.','Jenkins, Gwilym M.'],1970,'자기회귀 모형을 포함한 ARIMA 방법론의 원전. 판별 쪽수는 확인하지 않음',V(True,True,True,True,True,True),'Box, Jenkins (1970). <i>Time Series Analysis: Forecasting and Control</i>. Holden-Day.',publisher='Holden-Day'),
  _r('hurst1951long','article-journal','Long-term storage capacity of reservoirs',['Hurst, Harold Edwin'],1951,'나일강 기록에서 오래 가는 메아리를 처음 숫자로 잰 논문. '+AI,V(True,True,True,True,False,False),'Hurst (1951). <i>Long-term storage capacity of reservoirs</i>. Transactions of the American Society of Civil Engineers, 116.',**{'container-title':'Transactions of the American Society of Civil Engineers','volume':'116'}),
  _r('granger1980introduction','article-journal','An introduction to long-memory time series models and fractional differencing',['Granger, Clive W. J.','Joyeux, Roselyne'],1980,'분수 차분으로 장기기억을 모형에 넣은 논문. '+AI,V(True,True,True,True,False,False),'Granger, Joyeux (1980). <i>An introduction to long-memory time series models and fractional differencing</i>. Journal of Time Series Analysis, 1(1).',**{'container-title':'Journal of Time Series Analysis','volume':'1','issue':'1'}),

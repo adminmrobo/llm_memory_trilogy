@@ -23,7 +23,7 @@ P=dict(
   panel='<div class="panel"><h3>실험 — 날 수별 메아리</h3>'+cv('c1','가로축은 거슬러 간 날 수 1일부터 35일, 세로축은 상관. 7일마다 높은 막대가 서고 3~4일 전은 음수다')+'<div class="ctrl">'+rg('r1K','며칠 전',1,35,7)+'</div><div class="kpis" id="k1"></div><div class="insight" id="ins1" aria-live="polite"></div><h3>행동으로 보기 — 짝지어 찍은 점</h3>'+cv('c1b','가로축은 며칠 전 매출, 세로축은 오늘 매출인 산점도. 상관이 크면 점이 비스듬한 띠를 이룬다')+'<p style="font-size:14px;color:var(--muted);margin-bottom:0">점 하나가 하루다. 가로는 고른 날 수만큼 전의 매출, 세로는 그날 매출이다.</p></div>',
   report='보고드려요. 어제와의 상관은 0.47인데 7일 전은 0.72였어요. 3일 전은 −0.49로 거꾸로 움직였고요. 28일 전도 0.62나 남아 있어요.',
   stepsh='막대 읽는 법',steps=['막대가 높은 날은 그날 값을 알면 오늘을 짐작하기 쉽다.','7일, 14일, 21일, 28일에 막대가 높다. 같은 요일끼리 닮았기 때문이다.','3~4일 전은 음수다. 주중과 주말이 엇갈리는 간격이라 거꾸로 움직인다.','1-1에서 7일 창부터 오차가 뚝 떨어진 까닭이 여기에 있다. 7일 전 막대가 가장 높다.'],
-  lim='28일 전에도 0.62가 남았다. 그러면 이 기록은 한 달 전 일을 기억하고 있는 걸까? 아니다. 요일이 되풀이될 뿐이다. 다음 칸에서 되풀이를 걷어 내고 다시 잰다.',
+  lim='28일 전에도 0.62가 남았다. 그러면 이 기록은 한 달 전 일을 기억하고 있는 걸까? 아니다. 요일이 되풀이될 뿐이다. 다음 자리에서 되풀이를 걷어 내고 다시 잰다.',
   concepts=['concept/autocorrelation','concept/echo','concept/lag','concept/seasonality'],
   code=[('plot_acf(train, lags=35)','1일 전부터 35일 전까지의 상관을 막대로 그린다')],codenote='파이썬 통계 도구 statsmodels의 자기상관 그림 쓰임새를 보인 예다. 이 페이지의 막대는 같은 계산을 브라우저 안에서 직접 했다.'),
  dict(id='lv2',no='②',title='요일 흐름을 빼면 — 빨리 꺼지는 메아리',nav='빨리 꺼지는 메아리',tc='m',tag1='방법: 되풀이를 빼고 남은 것의 메아리 재기',tag2='일상: 종을 한 번 치고 귀 기울이기',
@@ -74,7 +74,7 @@ JS=r'''
 var Y=makeSeries(2026,300,{}),DS=deseason(Y,200),RE=DS.e,A=[0],AR_=[0],k;
 for(k=1;k<=35;k++){A.push(acf(Y,k,0,200));AR_.push(acf(RE,k,0,200));}
 var S1=scoreAR(RE,1,200,250),S28=scoreAR(RE,28,200,250);PAGE._T={A:A,Ar:AR_,s1:S1.va,s28:S28.va,phi:S1.m.phi[0]};
-/* 칸 ① */
+/* 자리 ① */
 var K=7,cv=$('#c1'),cvb=$('#c1b');
 function upd1(){var v=A[K];
   kpis($('#k1'),[[tpl('{0}일 전',K),'고른 날 수','a'],[(v>=0?'+':'−')+f2(Math.abs(v),2),'오늘 값과의 상관',v>0.3?'g':(v<-0.3?'r':'')],[K%7===0?'같은 요일':'다른 요일','요일 관계','m'],[Math.abs(v)>0.5?'뚜렷함':(Math.abs(v)>0.2?'약함':'거의 없음'),'메아리','i']]);
@@ -92,7 +92,7 @@ addMod(cvb,function(){var H=260,W=fit(cvb,H),ctx=cvb.getContext('2d');ctx.clearR
   for(var t=K;t<200;t++){ctx.beginPath();ctx.arc(X(Y[t-K]),Yf(Y[t]),2.6,0,7);ctx.fill();}
   txt(ctx,tpl('{0}일 전 매출 →',K),P.l+iw/2,H-10,{size:11,color:COL.muted,align:'center'});txt(ctx,'↑ 그날 매출',P.l+4,P.t+10,{size:11,color:COL.muted});
   txt(ctx,tpl('상관 {0}',f2(A[K],2)),W-P.r-6,P.t+ih-10,{size:13,color:COL.amber,align:'right',w:'700'});stamp(ctx,W,'설명용 모형 · 실제 데이터 아님');});
-/* 칸 ② */
+/* 자리 ② */
 var PH=0.5,SH=false,cv2=$('#c2'),cv2b=$('#c2b');
 function upd2(){var hl=Math.log(0.5)/Math.log(PH),d10=Math.ceil(Math.log(0.1)/Math.log(PH));
   kpis($('#k2'),[[f2(PH,2),'하루 뒤 남는 비율','a'],[tpl('{0}일',f2(hl,1)),'반감기 (절반이 되는 날 수)','g'],[f2(Math.pow(PH,7)*100,1)+'%','7일 뒤 남는 크기','m'],[tpl('{0}일',d10),'10% 아래로 내려가는 날','r']]);

@@ -9,7 +9,7 @@ var BEST=1;for(q=2;q<=100;q++)if(R[q].va<R[BEST].va)BEST=q;
 var nv=[];for(var t0=200;t0<250;t0++)nv.push(Y[t0-1]);var NAIVE=mae(nv,Y.slice(200,250));
 PAGE._R=R;PAGE._BEST=BEST;PAGE._NAIVE=NAIVE;
 
-/* ---------- 칸 ① 창 밖에서 일어난 일 ---------- */
+/* ---------- 자리 ① 창 밖에서 일어난 일 ---------- */
 var L=14,K=20,EV=false,T=230,AMP=40,cv=$('#c1'),cvb=$('#c1b');
 function series(){var Z=Y.slice();if(EV)Z[T-K]+=AMP;return Z;}
 function upd1(){
@@ -54,10 +54,10 @@ addMod(cvb,function(dt){var H=150,W=fit(cvb,H),ctx=cvb.getContext('2d');ctx.clea
   drawSprite(ctx,px('robo'),W-padR/2-4,y0+ch/2,2.2);
   var say=!EV?'펼친 쪽만 봐요':(K<=L?'★ 보여요!':'★? 못 봤어요');
   txt(ctx,say,W-padR/2-4,y0-18,{size:11,color:!EV?COL.muted:(K<=L?COL.gfp:COL.eye),align:'center',w:'700'});
-  txt(ctx,tpl('밝은 칸 {0}개 = 모델이 기억하는 전부',L),8,16,{size:11,color:COL.muted});
+  txt(ctx,tpl('밝은 자리 {0}개 = 모델이 기억하는 전부',L),8,16,{size:11,color:COL.muted});
   stamp(ctx,W,'설명용 도식');});
 
-/* ---------- 칸 ② 창 길이별 성적표 ---------- */
+/* ---------- 자리 ② 창 길이별 성적표 ---------- */
 var L2=28,cv2=$('#c2');
 var act=Act($('#c2b'),{h:180,get:function(){var d=[],a=[],b=[],lb=[];for(var t=200;t<214;t++){a.push(arPred(R[L2].m,Y,t));b.push(arPred(R[7].m,Y,t));d.push(Y[t]);lb.push(dayLabel(t));}
   return {actual:d,labels:lb,tol:4,rows:[{name:tpl('주판봇 {0}일 창',L2),who:'robo',color:COL.robo,vals:a},{name:'초파리 7일 창',who:'fly',color:COL.fly,vals:b}]};}});
