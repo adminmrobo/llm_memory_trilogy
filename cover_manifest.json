@@ -137,7 +137,7 @@
       "robot": "jupanbot-v2",
       "prompt_en": "see docs/COVER_PROMPTS_memory.md",
       "source_of": null,
-      "status": "pending"
+      "status": "ok"
     },
     {
       "id": "cover_ch1",
@@ -156,7 +156,7 @@
       "robot": "jupanbot-v2",
       "prompt_en": "see docs/COVER_PROMPTS_memory.md",
       "source_of": null,
-      "status": "pending"
+      "status": "ok"
     },
     {
       "id": "cover_ch2",
@@ -175,7 +175,7 @@
       "robot": "jupanbot-v2",
       "prompt_en": "see docs/COVER_PROMPTS_memory.md",
       "source_of": null,
-      "status": "pending"
+      "status": "ok"
     },
     {
       "id": "cover_ch3",
@@ -194,7 +194,7 @@
       "robot": "jupanbot-v2",
       "prompt_en": "see docs/COVER_PROMPTS_memory.md",
       "source_of": null,
-      "status": "pending"
+      "status": "ok"
     }
   ],
   "updated": "2026-11-12"
