@@ -4,6 +4,7 @@
 캐릭터: adminmrobo/fruitfly-lab-expressions 공식 표정 그림(캐릭터 팩 192px)"""
 import sys,os,math,random
 from PIL import Image,ImageDraw,ImageFilter
+if '--force' not in sys.argv: sys.exit('지금 표지는 GPT 그림이다(_build/import_gpt.py). 예전 방식 표지로 되돌리려면 끝에 --force 를 붙인다.')
 PACK,OUT=sys.argv[1],sys.argv[2]; W,H=400,225; os.makedirs(OUT,exist_ok=True)
 AM=(255,196,92);MI=(94,227,176);BL=(120,180,255);PK=(255,134,184);VI=(176,124,255);PA=(240,222,182);RD=(240,96,84);DK=(22,20,34);WD=(112,70,44)
 mix=lambda a,b,t:tuple(int(x+(y-x)*t) for x,y in zip(a,b))
